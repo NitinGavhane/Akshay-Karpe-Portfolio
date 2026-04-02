@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog — Akshay Karpe | Riding Stories & Travel Guides</title>
+  <meta name="description" content="Stories from the road — Akshay Karpe's blog about solo riding in India, gear, endurance records, and travel.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ── Navigation ─────────────────────────────────────────────────────── -->
+  <header class="header scrolled" id="site-header">
+    <div class="nav">
+      <a href="index.html" class="logo">Akshay Karpe</a>
+      <nav class="nav-links">
+        <a href="index.html"      class="nav-link">Home</a>
+        <a href="about.html"      class="nav-link">About</a>
+        <a href="the-record.html" class="nav-link">The Record</a>
+        <a href="travels.html"    class="nav-link">Travels</a>
+        <a href="blog.html"       class="nav-link active">Blog</a>
+        <a href="index.html#contact" class="nav-link">Contact</a>
+      </nav>
+      <div style="display:flex;align-items:center;gap:16px;">
+        <a href="https://www.instagram.com/ajk_571" target="_blank" class="nav-link">Instagram</a>
+        <a href="https://www.youtube.com/@akshaykarpe5701" target="_blank" class="nav-link">YouTube</a>
+        <a href="cv.html?print=1" class="nav-cta">CV ↓</a>
+      </div>
+      <button class="mobile-toggle" id="mobile-toggle"><i class="fas fa-bars"></i></button>
+    </div>
+  </header>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobile-menu">
+    <button onclick="document.getElementById('mobile-menu').classList.remove('open')" style="position:absolute;top:24px;right:24px;background:none;border:none;color:#fff;font-size:1.5rem;cursor:pointer;">✕</button>
+    <a href="index.html"      class="nav-link">Home</a>
+    <a href="about.html"      class="nav-link">About</a>
+    <a href="the-record.html" class="nav-link">The Record</a>
+    <a href="travels.html"    class="nav-link">Travels</a>
+    <a href="blog.html"       class="nav-link">Blog</a>
+    <a href="index.html#contact" class="nav-link">Contact</a>
+  </div>
+
+  <!-- ── Page Hero ──────────────────────────────────────────────────────── -->
+  <section class="page-hero">
+    <div class="page-hero-bg"></div>
+    <div class="container page-hero-content">
+      <p class="eyebrow">✍️ &nbsp;Blog</p>
+      <h1>Stories from<br>the <em>open road</em></h1>
+      <p class="lead">Honest accounts of solo rides, gear reviews, and lessons learned the hard way — across 30,000+ km of Indian roads.</p>
+    </div>
+  </section>
+
+  <!-- ── Filter Tags ─────────────────────────────────────────────────────── -->
+  <section style="background:var(--cream); padding:40px 0 0;">
+    <div class="container">
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <span class="tag-pill active">All</span>
+        <span class="tag-pill">Records</span>
+        <span class="tag-pill">Rides</span>
+        <span class="tag-pill">Gear</span>
+        <span class="tag-pill">Destinations</span>
+        <span class="tag-pill">Vlogging</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Blog Grid ──────────────────────────────────────────────────────── -->
+  <section class="blog-section" style="padding-top:40px;">
+    <div class="container">
+
+      <!-- Featured Post -->
+      <div class="blog-card blog-featured aos" style="margin-bottom:28px;">
+        <div class="blog-thumb" style="min-height:320px; border-radius:var(--radius-lg) 0 0 var(--radius-lg);">
+          <img src="images/hero/akshay_railway.jpg" alt="Akshay at Ooty railway station" style="height:100%;object-fit:cover;">
+        </div>
+        <div class="blog-body" style="padding:48px 44px; display:flex; flex-direction:column; justify-content:center;">
+          <p class="blog-tag">⭐ Featured · Records</p>
+          <h3 style="font-size:1.6rem;">How I Broke the Suzuki Access 125 Sea-to-Summit Record</h3>
+          <p>The complete story — from the first planning call to crossing the finish line in Komic, HP. What nobody prepared me for, and what I'd do differently.</p>
+          <div class="blog-meta">
+            <span>Jan 2026 · 8 min read</span>
+            <a href="#" class="blog-link">Read full story →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-col grid -->
+      <div class="blog-grid">
+        <div class="blog-card aos">
+          <div class="blog-thumb">
+            <img src="images/profile/akshay_glasshouse_inside.jpg" alt="Akshay inside Glass House botanical garden">
+          </div>
+          <div class="blog-body">
+            <p class="blog-tag">Rides</p>
+            <h3>Solo Riding in India: What No One Tells You</h3>
+            <p>Real talk about police checkpoints, bad roads, and strangers who become friends on the highway.</p>
+            <div class="blog-meta">
+              <span>Feb 2026 · 5 min</span>
+              <a href="#" class="blog-link">Read →</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="blog-card aos">
+          <div class="blog-thumb">
+            <img src="images/profile/akshay_garden.jpg" alt="Akshay in botanical garden" style="object-position:top;">
+          </div>
+          <div class="blog-body">
+            <p class="blog-tag">Gear</p>
+            <h3>My Complete Gear Setup for Long-Distance Scooter Rides</h3>
+            <p>Everything I carry — helmets, jackets, luggage — for cross-country adventures on a 125cc.</p>
+            <div class="blog-meta">
+              <span>Mar 2026 · 6 min</span>
+              <a href="#" class="blog-link">Read →</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="blog-card aos">
+          <div class="blog-thumb">
+            <img src="images/profile/akshay_glasshouse_steps.jpg" alt="Akshay at Glass House steps">
+          </div>
+          <div class="blog-body">
+            <p class="blog-tag">Destinations</p>
+            <h3>Pune to Goa on a Scooter — Is It Actually Possible?</h3>
+            <p>The coastal highway on a 125cc — fuel stops, overnight options, best viewpoints, and everything the forums get wrong.</p>
+            <div class="blog-meta">
+              <span>Dec 2025 · 7 min</span>
+              <a href="#" class="blog-link">Read →</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="blog-card aos">
+          <div class="blog-thumb">
+            <img src="images/hero/akshay_railway.jpg" alt="Akshay at Nilgiri railway station">
+          </div>
+          <div class="blog-body">
+            <p class="blog-tag">Rides</p>
+            <h3>Spiti Valley on a 125cc — The Truth</h3>
+            <p>Everyone says you need a large bike for Spiti. I disagree. Here's how it went and what to prepare for.</p>
+            <div class="blog-meta">
+              <span>Nov 2025 · 9 min</span>
+              <a href="#" class="blog-link">Read →</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="blog-card aos">
+          <div class="blog-thumb">
+            <img src="images/profile/akshay_glasshouse_inside.jpg" alt="Akshay at Ooty Glass House" style="object-position:top;">
+          </div>
+          <div class="blog-body">
+            <p class="blog-tag">Vlogging</p>
+            <h3>Best Cameras for Travel Vlogging on a Bike</h3>
+            <p>Mount positions, vibration resistance, battery life — what actually works for two-wheel content creation.</p>
+            <div class="blog-meta">
+              <span>Oct 2025 · 5 min</span>
+              <a href="#" class="blog-link">Read →</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="blog-card aos">
+          <div class="blog-thumb">
+            <img src="images/profile/akshay_garden.jpg" alt="Akshay in Ooty garden">
+          </div>
+          <div class="blog-body">
+            <p class="blog-tag">Destinations</p>
+            <h3>Kerala to Ladakh — The Sea-to-Summit Route Explained</h3>
+            <p>The complete route breakdown — road conditions, state borders, altitude changes, and the best overnight stops.</p>
+            <div class="blog-meta">
+              <span>Sep 2025 · 10 min</span>
+              <a href="#" class="blog-link">Read →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── CTA ────────────────────────────────────────────────────────────── -->
+  <section class="cta-section" style="padding:80px 0;">
+    <div class="cta-wrap">
+      <div class="cta-icon">📨</div>
+      <h2 class="cta-title">Have a story idea<br>or <em>collaboration</em>?</h2>
+      <div class="cta-buttons">
+        <a href="mailto:karpeakshay571@gmail.com" class="btn btn-gold">✉ &nbsp;Email Me</a>
+        <a href="https://www.instagram.com/ajk_571" target="_blank" class="btn btn-outline-white">Instagram @ajk_571</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Footer ─────────────────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span class="footer-logo">Akshay Karpe</span>
+      <span class="footer-copy">© 2026 Akshay Karpe. All rights reserved.</span>
+      <div class="footer-links">
+        <a href="https://www.instagram.com/ajk_571" target="_blank">Instagram</a>
+        <a href="https://www.youtube.com/@akshaykarpe5701" target="_blank">YouTube</a>
+        <a href="about.html">About</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

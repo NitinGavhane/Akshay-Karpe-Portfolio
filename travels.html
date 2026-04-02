@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Journey Map — Akshay Karpe | India Ride Routes & Road Map</title>
+  <meta name="description" content="Explore Akshay Karpe's solo motorcycle journeys across India on an interactive road map — 30,000+ km on a Suzuki Access 125, every road visible.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+  <!-- Leaflet CSS (free, no API key needed) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --gold:       #D4A843;
+      --gold-light: #E8C15A;
+      --gold-dark:  #B8902E;
+      --dark:       #0D1117;
+      --dark2:      #161B22;
+      --glass:      rgba(13,17,23,0.92);
+      --border:     rgba(255,255,255,0.07);
+      --text-w:     rgba(255,255,255,0.88);
+      --text-wm:    rgba(255,255,255,0.55);
+      --sans:       'Montserrat', system-ui, sans-serif;
+      --serif:      'Playfair Display', Georgia, serif;
+      --script:     'Great Vibes', cursive;
+      --body:       'Open Sans', system-ui, sans-serif;
+      --radius:     12px;
+    }
+    html, body { height: 100%; overflow-x: hidden; background: var(--dark); color: var(--text-w); font-family: var(--body); }
+    a { color: inherit; text-decoration: none; }
+
+    /* ── HEADER ─────────────────────────────── */
+    .header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      background: rgba(13,17,23,0.95);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 32px; max-width: 1400px; margin: 0 auto;
+    }
+    .logo { font-family: var(--script); font-size: 2rem; color: var(--gold); line-height: 1; }
+    .nav-links { display: flex; align-items: center; gap: 28px; }
+    .nav-link {
+      font-family: var(--sans); font-size: 0.7rem; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--text-wm); transition: color 0.2s;
+    }
+    .nav-link:hover, .nav-link.active { color: var(--gold); }
+    .nav-cta {
+      font-family: var(--sans); font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      background: transparent; color: white;
+      border: 1.5px solid rgba(255,255,255,0.5); border-radius: 100px;
+      padding: 8px 22px; cursor: pointer; transition: all 0.2s;
+    }
+    .nav-cta:hover { background: var(--gold); border-color: var(--gold); color: #111; }
+    .mobile-toggle { display: none; background: none; border: none; color: white; font-size: 1.3rem; cursor: pointer; }
+
+    /* Mobile menu */
+    .mobile-menu {
+      display: none; position: fixed; inset: 0; z-index: 1200;
+      background: var(--dark); flex-direction: column;
+      align-items: center; justify-content: center; gap: 32px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu .nav-link { font-size: 1rem; color: white; }
+
+    /* ── MAP SECTION ──────────────────────────── */
+    .map-section {
+      position: relative;
+      height: 100vh;
+      display: flex;
+      padding-top: 57px; /* header height */
+    }
+
+    /* Sidebar */
+    .map-sidebar {
+      width: 310px; flex-shrink: 0;
+      background: var(--glass);
+      backdrop-filter: blur(24px);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      overflow: hidden; z-index: 500;
+    }
+    .sidebar-head {
+      padding: 20px 18px 15px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(212,168,67,0.04);
+    }
+    .sidebar-eyebrow {
+      font-family: var(--sans); font-size: 0.6rem; font-weight: 700;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 5px;
+    }
+    .sidebar-title {
+      font-family: var(--serif); font-size: 1.2rem; font-weight: 700; color: white;
+    }
+    .sidebar-sub {
+      font-family: var(--body); font-size: 0.75rem; color: var(--text-wm); margin-top: 3px;
+    }
+
+    /* Map type selector pills */
+    .map-type-bar {
+      display: flex; gap: 6px; padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(0,0,0,0.2);
+      overflow-x: auto;
+    }
+    .map-type-bar::-webkit-scrollbar { height: 2px; }
+    .map-type-bar::-webkit-scrollbar-thumb { background: rgba(212,168,67,0.3); }
+    .mt-pill {
+      flex-shrink: 0;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      color: var(--text-wm);
+      font-family: var(--sans); font-size: 0.6rem; font-weight: 700;
+      letter-spacing: 0.07em; text-transform: uppercase;
+      padding: 5px 11px; cursor: pointer; transition: all 0.2s;
+    }
+    .mt-pill:hover { background: rgba(212,168,67,0.1); color: var(--gold); border-color: var(--gold-dark); }
+    .mt-pill.active { background: rgba(212,168,67,0.15); color: var(--gold); border-color: var(--gold); }
+
+    /* Trip list */
+    .trip-list { flex: 1; overflow-y: auto; padding: 10px; }
+    .trip-list::-webkit-scrollbar { width: 3px; }
+    .trip-list::-webkit-scrollbar-thumb { background: rgba(212,168,67,0.3); border-radius: 3px; }
+
+    .trip-btn {
+      width: 100%; text-align: left; background: none;
+      border: 1.5px solid transparent; border-radius: var(--radius);
+      padding: 11px 13px; cursor: pointer; transition: all 0.2s;
+      margin-bottom: 5px;
+    }
+    .trip-btn:hover { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.1); }
+    .trip-btn.active { background: rgba(212,168,67,0.06); border-color: var(--gold); }
+
+    .tbtn-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .tbtn-bar { width: 3px; height: 28px; border-radius: 4px; flex-shrink: 0; }
+    .tbtn-name { font-family: var(--sans); font-size: 0.78rem; font-weight: 700; color: white; flex: 1; line-height: 1.3; }
+    .tbtn-year { font-family: var(--sans); font-size: 0.58rem; font-weight: 700; color: var(--text-wm); background: rgba(255,255,255,0.07); padding: 2px 7px; border-radius: 20px; }
+    .tbtn-meta { display: flex; gap: 10px; padding-left: 11px; flex-wrap: wrap; }
+    .tbtn-meta span { font-family: var(--sans); font-size: 0.66rem; color: var(--text-wm); display: flex; align-items: center; gap: 4px; }
+    .tbtn-meta i { font-size: 0.6rem; color: var(--gold-dark); }
+
+    /* Buttons row */
+    .sidebar-actions {
+      display: flex; gap: 6px; padding: 0 10px 10px;
+    }
+    .reset-btn, .fit-btn {
+      flex: 1;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-wm);
+      font-family: var(--sans); font-size: 0.62rem; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 9px 6px; cursor: pointer; transition: all 0.2s;
+    }
+    .reset-btn:hover { background: rgba(212,168,67,0.1); color: var(--gold); border-color: var(--gold-dark); }
+    .fit-btn:hover { background: rgba(52,152,219,0.1); color: #3498DB; border-color: #3498DB44; }
+
+    /* Trip detail panel */
+    .trip-detail {
+      border-top: 1px solid var(--border);
+      padding: 14px 16px;
+      max-height: 285px; overflow-y: auto;
+      background: rgba(0,0,0,0.25);
+    }
+    .trip-detail::-webkit-scrollbar { width: 3px; }
+    .trip-detail::-webkit-scrollbar-thumb { background: rgba(212,168,67,0.3); border-radius: 3px; }
+
+    .td-name {
+      font-family: var(--serif); font-size: 0.93rem; font-weight: 700;
+      color: white; margin-bottom: 10px;
+      display: flex; align-items: center; gap: 6px;
+      border-left: 3px solid var(--gold); padding-left: 9px;
+    }
+    .td-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; margin-bottom: 14px; }
+    .tds-box { background: rgba(255,255,255,0.05); border-radius: 9px; padding: 9px 6px; text-align: center; border: 1px solid var(--border); }
+    .tds-num { font-family: var(--sans); font-size: 0.85rem; font-weight: 800; color: var(--gold); display: block; margin-bottom: 2px; }
+    .tds-lbl { font-family: var(--sans); font-size: 0.52rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-wm); }
+
+    .wp-list-title { font-family: var(--sans); font-size: 0.58rem; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--text-wm); margin-bottom: 9px; }
+    .wp-item { display: flex; align-items: flex-start; gap: 9px; }
+    .wp-connector { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; padding-top: 2px; }
+    .wp-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .wp-dot.start { background: #27AE60; box-shadow: 0 0 6px #27AE60; }
+    .wp-dot.end   { background: #E74C3C; box-shadow: 0 0 6px #E74C3C; }
+    .wp-dot.mid   { background: var(--gold); box-shadow: 0 0 4px var(--gold); }
+    .wp-line { width: 1px; height: 16px; background: linear-gradient(to bottom, rgba(212,168,67,0.5), rgba(212,168,67,0.05)); }
+    .wp-item:last-child .wp-line { display: none; }
+    .wp-info { padding-bottom: 12px; flex: 1; }
+    .wp-name { font-family: var(--sans); font-size: 0.74rem; font-weight: 700; color: white; }
+    .wp-desc { font-family: var(--body); font-size: 0.65rem; color: var(--text-wm); margin-top: 1px; }
+
+    /* ── MAP WRAP ──────────────────────────────── */
+    .map-wrap { flex: 1; position: relative; }
+    #rideMap { width: 100%; height: 100%; }
+
+    /* Leaflet popup custom theme */
+    .leaflet-popup-content-wrapper {
+      background: rgba(5,8,14,0.97) !important;
+      border: 1px solid rgba(212,168,67,0.4) !important;
+      border-radius: 12px !important;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.7) !important;
+      color: white !important;
+    }
+    .leaflet-popup-tip { background: rgba(5,8,14,0.97) !important; }
+    .leaflet-popup-close-button { color: rgba(212,168,67,0.7) !important; font-size: 18px !important; right: 8px !important; top: 8px !important; }
+    .leaflet-popup-close-button:hover { color: var(--gold) !important; }
+
+    /* Leaflet controls re-theme */
+    .leaflet-control-zoom a {
+      background: rgba(13,17,23,0.95) !important;
+      color: var(--gold) !important;
+      border-color: rgba(255,255,255,0.1) !important;
+    }
+    .leaflet-control-zoom a:hover { background: rgba(212,168,67,0.15) !important; }
+
+    /* Map overlay UI */
+    .map-badge {
+      position: absolute; top: 16px; right: 16px; z-index: 400;
+      background: rgba(13,17,23,0.92);
+      border: 1px solid rgba(212,168,67,0.25);
+      border-radius: 12px; padding: 12px 18px;
+      backdrop-filter: blur(12px);
+      pointer-events: none;
+    }
+    .mb-eyebrow {
+      font-family: var(--sans); font-size: 0.58rem; font-weight: 700;
+      letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold);
+      margin-bottom: 3px;
+    }
+    .mb-title { font-family: var(--serif); font-size: 1.4rem; font-weight: 700; color: white; line-height: 1.1; }
+    .mb-title em { color: var(--gold); font-style: italic; }
+    .mb-sub { font-family: var(--body); font-size: 0.68rem; color: var(--text-wm); margin-top: 5px; }
+
+    /* Rider legend */
+    .map-legend {
+      position: absolute; bottom: 24px; right: 16px; z-index: 400;
+      background: rgba(13,17,23,0.88);
+      border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 14px;
+      backdrop-filter: blur(12px);
+    }
+    .legend-title { font-family: var(--sans); font-size: 0.58rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-wm); margin-bottom: 8px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+    .legend-item:last-child { margin-bottom: 0; }
+    .legend-line { width: 22px; height: 3px; border-radius: 2px; flex-shrink: 0; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .legend-label { font-family: var(--sans); font-size: 0.62rem; color: var(--text-wm); }
+
+    /* ── STATS BAR ──────────────────────────────── */
+    .stats-bar {
+      background: var(--dark2);
+      border-top: 1px solid rgba(212,168,67,0.12);
+      padding: 36px 0;
+    }
+    .stats-bar-inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 32px;
+      display: grid; grid-template-columns: repeat(5,1fr);
+      text-align: center; gap: 0;
+    }
+    .sb-item { padding: 12px; border-right: 1px solid rgba(255,255,255,0.07); }
+    .sb-item:last-child { border-right: none; }
+    .sb-num { font-family: var(--sans); font-size: 1.8rem; font-weight: 800; color: var(--gold); margin-bottom: 5px; }
+    .sb-lbl { font-family: var(--sans); font-size: 0.6rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.35); }
+
+    /* ── FOOTER ─────────────────────────────────── */
+    .footer {
+      background: #080B10; padding: 28px 32px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 16px; border-top: 1px solid var(--border);
+    }
+    .footer-logo { font-family: var(--script); font-size: 1.6rem; color: var(--gold); }
+    .footer-copy { font-family: var(--body); font-size: 0.78rem; color: rgba(255,255,255,0.35); }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { font-family: var(--sans); font-size: 0.7rem; font-weight: 600; color: rgba(255,255,255,0.45); letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--gold); }
+
+    /* ── RESPONSIVE ─────────────────────────────── */
+    @media (max-width: 860px) {
+      .map-section { flex-direction: column; height: auto; }
+      .map-sidebar { width: 100%; max-height: 320px; }
+      .map-wrap { height: 65vh; }
+      .nav-links, .nav-cta { display: none; }
+      .mobile-toggle { display: block; }
+      .stats-bar-inner { grid-template-columns: repeat(3,1fr); }
+      .sb-item:nth-child(3) { border-right: none; }
+      .sb-item:nth-child(4), .sb-item:nth-child(5) { border-top: 1px solid rgba(255,255,255,0.07); }
+      .map-badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ──────────────────────────────────────────────── -->
+<header class="header" id="site-header">
+  <div class="nav">
+    <a href="index.html" class="logo">Akshay Karpe</a>
+    <nav class="nav-links">
+      <a href="index.html"         class="nav-link">Home</a>
+      <a href="about.html"         class="nav-link">About</a>
+      <a href="the-record.html"    class="nav-link">The Record</a>
+      <a href="travels.html"       class="nav-link active">Travels</a>
+      <a href="blog.html"          class="nav-link">Blog</a>
+      <a href="index.html#contact" class="nav-link">Contact</a>
+      <a href="https://www.instagram.com/ajk_571" target="_blank" class="nav-link">Instagram</a>
+      <a href="https://www.youtube.com/@akshaykarpe5701" target="_blank" class="nav-link">YouTube</a>
+    </nav>
+    <a href="cv.html?print=1" class="nav-cta">CV ↓</a>
+    <button class="mobile-toggle" id="mobile-toggle"><i class="fas fa-bars"></i></button>
+  </div>
+</header>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobile-menu">
+  <button onclick="document.getElementById('mobile-menu').classList.remove('open')" style="position:absolute;top:24px;right:24px;background:none;border:none;color:#fff;font-size:1.5rem;cursor:pointer;">✕</button>
+  <a href="index.html"         class="nav-link">Home</a>
+  <a href="about.html"         class="nav-link">About</a>
+  <a href="the-record.html"    class="nav-link">The Record</a>
+  <a href="travels.html"       class="nav-link active">Travels</a>
+  <a href="blog.html"          class="nav-link">Blog</a>
+  <a href="index.html#contact" class="nav-link">Contact</a>
+</div>
+
+<!-- ── MAP SECTION ────────────────────────────────────────── -->
+<section class="map-section">
+
+  <!-- Sidebar -->
+  <aside class="map-sidebar">
+    <div class="sidebar-head">
+      <div class="sidebar-eyebrow">🏍️ Ride Route Map</div>
+      <div class="sidebar-title">My Road Stories</div>
+      <div class="sidebar-sub">30,000+ km · Suzuki Access 125 · Every road visible</div>
+    </div>
+
+    <!-- Map style switcher -->
+    <div class="map-type-bar" id="map-type-bar">
+      <button class="mt-pill active" id="tile-dark"   onclick="setTile('dark')">🌑 Dark Road</button>
+      <button class="mt-pill"        id="tile-topo"   onclick="setTile('topo')">⛰️ Terrain</button>
+      <button class="mt-pill"        id="tile-osm"    onclick="setTile('osm')">🗺️ Street</button>
+      <button class="mt-pill"        id="tile-sat"    onclick="setTile('sat')">🛰️ Satellite</button>
+    </div>
+
+    <div class="trip-list" id="trip-list"><!-- JS --></div>
+
+    <div class="sidebar-actions">
+      <button class="reset-btn" onclick="resetMap()">↺ Show All</button>
+      <button class="fit-btn"   onclick="fitActiveRoute()">⤢ Fit Route</button>
+    </div>
+
+    <div class="trip-detail" id="trip-detail">
+      <p style="text-align:center;padding:14px 6px;font-size:0.78rem;color:var(--text-wm);">
+        🏍️ Select a ride to<br>trace the road route
+      </p>
+    </div>
+  </aside>
+
+  <!-- Map -->
+  <div class="map-wrap">
+    <div id="rideMap"></div>
+
+    <!-- Title badge -->
+    <div class="map-badge">
+      <div class="mb-eyebrow">Solo Rider · Access 125 · Record Holder</div>
+      <div class="mb-title">India <em>by Road</em></div>
+      <div class="mb-sub">Every road I've ridden — click any marker for details</div>
+    </div>
+
+    <!-- Legend -->
+    <div class="map-legend" id="map-legend">
+      <div class="legend-title">Map Legend</div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#27AE60;box-shadow:0 0 6px #27AE60;"></div>
+        <span class="legend-label">Start Point</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#E74C3C;box-shadow:0 0 6px #E74C3C;"></div>
+        <span class="legend-label">End Point</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#D4A843;box-shadow:0 0 4px #D4A843;"></div>
+        <span class="legend-label">Waypoint</span>
+      </div>
+      <div class="legend-item" style="margin-top:6px;">
+        <div class="legend-line" style="background:#D4A843;opacity:0.85;"></div>
+        <span class="legend-label">Ride Route</span>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ── STATS BAR ──────────────────────────────────────────── -->
+<section class="stats-bar">
+  <div class="stats-bar-inner">
+    <div class="sb-item"><div class="sb-num">30,000+</div><div class="sb-lbl">Total KM Ridden</div></div>
+    <div class="sb-item"><div class="sb-num">22</div><div class="sb-lbl">States & UTs</div></div>
+    <div class="sb-item"><div class="sb-num">3,709</div><div class="sb-lbl">Record Ride KM</div></div>
+    <div class="sb-item"><div class="sb-num">4,587m</div><div class="sb-lbl">Highest Point</div></div>
+    <div class="sb-item"><div class="sb-num">125cc</div><div class="sb-lbl">Suzuki Access</div></div>
+  </div>
+</section>
+
+<!-- ── FOOTER ─────────────────────────────────────────────── -->
+<footer class="footer">
+  <span class="footer-logo">Akshay Karpe</span>
+  <span class="footer-copy">© 2026 Akshay Karpe. All rights reserved.</span>
+  <div class="footer-links">
+    <a href="https://www.instagram.com/ajk_571" target="_blank">Instagram</a>
+    <a href="https://www.youtube.com/@akshaykarpe5701" target="_blank">YouTube</a>
+    <a href="about.html">About</a>
+    <a href="blog.html">Blog</a>
+  </div>
+</footer>
+
+<!-- ── Leaflet JS (FREE — no API key) ─────────────────────── -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// ═══════════════════════════════════════════════════
+//  TRIP DATA  (lat, lng in [lat, lng] order for Leaflet)
+// ═══════════════════════════════════════════════════
+const TRIPS = [
+  {
+    id: 'sea-to-summit', emoji: '🏆',
+    name: 'Sea-to-Summit Record Ride',
+    year: '2024', distance: '3,709 km', duration: '15 Days', states: '12 States',
+    color: '#D4A843',
+    waypoints: [
+      { ll:[9.55,76.57],  name:'Kuttanad',      desc:'📍 Start · Sea Level · Kerala Backwaters' },
+      { ll:[9.99,76.27],  name:'Kochi',          desc:'Queen of the Arabian Sea · NH66' },
+      { ll:[11.41,76.70], name:'Ooty',            desc:'Nilgiri Hills · Mudumalai · SH17' },
+      { ll:[12.97,77.59], name:'Bangalore',       desc:'Karnataka · NH44 · Silicon Valley' },
+      { ll:[17.38,78.48], name:'Hyderabad',       desc:'Telangana · NH44 · City of Pearls' },
+      { ll:[21.14,79.08], name:'Nagpur',          desc:'Maharashtra · Zero Mile · NH44' },
+      { ll:[23.26,77.40], name:'Bhopal',          desc:'Madhya Pradesh · NH12 · City of Lakes' },
+      { ll:[27.18,78.01], name:'Agra',            desc:'Uttar Pradesh · NH44 · Taj Mahal' },
+      { ll:[28.61,77.21], name:'Delhi',           desc:'National Capital · NH44 ends' },
+      { ll:[30.73,76.78], name:'Chandigarh',      desc:'Punjab/Haryana · NH5 · City Beautiful' },
+      { ll:[32.24,77.17], name:'Manali',          desc:'Himachal Pradesh · NH3 · Gateway Hills' },
+      { ll:[32.23,78.07], name:'Kaza / Spiti',    desc:'Cold Desert · 3,650m · Spiti Valley' },
+      { ll:[32.45,78.25], name:'Komic',           desc:'🏆 SUMMIT · 4,587m · World\'s Highest Motorable Village' }
+    ]
+  },
+  {
+    id: 'pune-goa', emoji: '🌊',
+    name: 'Pune to Goa Coastal',
+    year: '2024', distance: '460 km', duration: '2 Days', states: '3 States',
+    color: '#3498DB',
+    waypoints: [
+      { ll:[18.52,73.85], name:'Pune',       desc:'📍 Start · Home City · Maharashtra' },
+      { ll:[17.69,74.00], name:'Satara',     desc:'Historical fort town · NH48' },
+      { ll:[16.70,74.24], name:'Kolhapur',   desc:'Kolhapuri cuisine · NH4' },
+      { ll:[15.85,74.50], name:'Belagavi',   desc:'Karnataka border · NH4' },
+      { ll:[15.50,73.83], name:'Panaji',     desc:'🏁 End · Goa capital · Mandovi River' }
+    ]
+  },
+  {
+    id: 'spiti', emoji: '🏔️',
+    name: 'Spiti Valley Circuit',
+    year: '2025', distance: '1,400 km', duration: '8 Days', states: '4 States',
+    color: '#9B59B6',
+    waypoints: [
+      { ll:[28.61,77.21], name:'Delhi',        desc:'📍 Start · NH44' },
+      { ll:[30.73,76.78], name:'Chandigarh',   desc:'NH5 · City Beautiful' },
+      { ll:[31.10,77.17], name:'Shimla',       desc:'NH5 · Summer Capital · 2,200m' },
+      { ll:[31.89,78.07], name:'Reckong Peo',  desc:'Old Hindustan-Tibet Road · Kinnaur' },
+      { ll:[32.23,78.07], name:'Kaza',         desc:'Spiti Valley · 3,650m · Pin Valley start' },
+      { ll:[32.45,78.25], name:'Komic',        desc:'⛰️ World\'s highest motorable village · 4,587m' },
+      { ll:[32.27,77.34], name:'Rohtang Pass', desc:'3,978m · Back over to Kullu side' },
+      { ll:[32.24,77.17], name:'Manali',       desc:'🏁 End · NH3 · Adventure capital HP' }
+    ]
+  },
+  {
+    id: 'south-india', emoji: '🌿',
+    name: 'South India Exploration',
+    year: '2025', distance: '680 km', duration: '5 Days', states: '3 States',
+    color: '#27AE60',
+    waypoints: [
+      { ll:[12.97,77.59], name:'Bangalore',  desc:'📍 Start · NH44 / NH275' },
+      { ll:[12.30,76.65], name:'Mysore',     desc:'City of Palaces · NH275' },
+      { ll:[11.41,76.70], name:'Ooty',        desc:'Queen of Hill Stations · Nilgiri Mountains' },
+      { ll:[11.02,76.97], name:'Coimbatore', desc:'Manchester of South India · NH544' },
+      { ll:[10.09,77.06], name:'Munnar',     desc:'Kerala · Tea Gardens · High Range' },
+      { ll:[9.99, 76.27], name:'Kochi',       desc:'🏁 End · NH66 · Queen of Arabian Sea' }
+    ]
+  },
+  {
+    id: 'mahabaleshwar', emoji: '🌄',
+    name: 'Mahabaleshwar Weekend',
+    year: '2023', distance: '120 km', duration: '1 Day', states: '1 State',
+    color: '#E67E22',
+    waypoints: [
+      { ll:[18.52,73.85], name:'Pune',            desc:'📍 Start · NH48 then Expressway exit' },
+      { ll:[17.93,73.52], name:'Panchgani',       desc:'Table-top plateau · Valley views' },
+      { ll:[17.92,73.65], name:'Mahabaleshwar',   desc:'🏁 End · Strawberry Capital · 1,370m' }
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════════════
+//  TILE LAYERS  (all FREE, no API key)
+// ═══════════════════════════════════════════════════
+const TILES = {
+  white: {
+    url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+    attr: '© <a href="https://www.openstreetmap.org/copyright">OSM</a> © <a href="https://carto.com/">CARTO</a>',
+    label: 'White Road',
+    subdomains: 'abcd'
+  },
+  dark: {
+    url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+    attr: '© <a href="https://www.openstreetmap.org/copyright">OSM</a> © <a href="https://carto.com/">CARTO</a>',
+    label: 'Dark Road',
+    subdomains: 'abcd'
+  },
+  topo: {
+    url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+    attr: '© <a href="https://www.openstreetmap.org/copyright">OSM</a> © <a href="https://opentopomap.org">OpenTopoMap</a>',
+    label: 'Terrain'
+  },
+  osm: {
+    url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attr: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+    label: 'Street'
+  },
+  sat: {
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    attr: 'Tiles © Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP',
+    label: 'Satellite'
+  }
+};
+
+// ═══════════════════════════════════════════════════
+//  INIT MAP centered on India — shows all roads
+// ═══════════════════════════════════════════════════
+const map = L.map('rideMap', {
+  center: [22.5, 78.5],
+  zoom: 5,
+  zoomControl: true,
+  attributionControl: true
+});
+
+// Dark road tile as default — best for riding, shows every road
+let currentTileLayer = L.tileLayer(TILES.dark.url, {
+  attribution: TILES.dark.attr,
+  maxZoom: 19,
+  subdomains: 'abcd'
+}).addTo(map);
+
+// ── Custom attribution style
+document.addEventListener('DOMContentLoaded', () => {
+  const attrCtrl = document.querySelector('.leaflet-control-attribution');
+  if (attrCtrl) {
+    attrCtrl.style.cssText = 'background:rgba(13,17,23,0.85);color:rgba(255,255,255,0.35);font-size:9px;';
+  }
+});
+
+// ═══════════════════════════════════════════════════
+//  CUSTOM SVG ICONS
+// ═══════════════════════════════════════════════════
+function makeIcon(color, type) {
+  let bg = color;
+  let border = '#fff';
+  let size = 14;
+  let shadow = color;
+
+  if (type === 'start') { bg = '#27AE60'; border = '#fff'; size = 18; shadow = '#27AE60'; }
+  if (type === 'end')   { bg = '#E74C3C'; border = '#fff'; size = 18; shadow = '#E74C3C'; }
+
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${size+10}" height="${size+18}" viewBox="0 0 ${size+10} ${size+18}">
+      <defs>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+          <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <circle cx="${(size+10)/2}" cy="${size/2+3}" r="${size/2}" fill="${bg}" stroke="${border}" stroke-width="2" filter="url(#glow)" opacity="0.95"/>
+      <circle cx="${(size+10)/2}" cy="${size/2+3}" r="${size/4}" fill="white" opacity="0.9"/>
+      <line x1="${(size+10)/2}" y1="${size+3}" x2="${(size+10)/2}" y2="${size+16}" stroke="${bg}" stroke-width="2" opacity="0.8"/>
+    </svg>`;
+
+  return L.divIcon({
+    html: svg,
+    className: '',
+    iconSize: [size+10, size+18],
+    iconAnchor: [(size+10)/2, size+16],
+    popupAnchor: [0, -(size+14)]
+  });
+}
+
+function bikeSvg(color) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="${color}"><path d="M5 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0-2a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm14 2a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0-2a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm-7.5-9.5l2 4h4l-2-4h-4zM9 8.5l-2 4h3l2-4H9z"/></svg>`;
+}
+
+// ═══════════════════════════════════════════════════
+//  STATE  — layers
+// ═══════════════════════════════════════════════════
+let activeId       = null;
+let routeLayers    = {};   // id → { polyline, markerGroup }
+
+// Pre-draw all routes (dimmed), store references
+function buildAllRoutes() {
+  TRIPS.forEach(trip => {
+    const latlngs = trip.waypoints.map(w => w.ll);
+
+    const polyline = L.polyline(latlngs, {
+      color: trip.color,
+      weight: 4,
+      opacity: 0.25,
+      smoothFactor: 1.5,
+      dashArray: '10 6',
+      lineJoin: 'round',
+      lineCap: 'round'
+    }).addTo(map);
+
+    const markerGroup = L.layerGroup();
+
+    trip.waypoints.forEach((wp, idx) => {
+      const isStart = idx === 0;
+      const isEnd   = idx === trip.waypoints.length - 1;
+      const type    = isStart ? 'start' : isEnd ? 'end' : 'mid';
+      const icon    = makeIcon(trip.color, type);
+
+      const typeLabel = isStart ? '📍 Start' : isEnd ? '🏁 End' : '📌 Stop';
+      const popupHtml = `
+        <div style="font-family:Montserrat,sans-serif;min-width:170px;padding:4px 2px;">
+          <div style="color:#D4A843;font-size:9.5px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;">${trip.emoji} ${trip.name} · ${typeLabel}</div>
+          <div style="color:#fff;font-size:13px;font-weight:700;margin-bottom:3px;">${wp.name}</div>
+          <div style="color:rgba(255,255,255,0.65);font-size:11px;line-height:1.4;">${wp.desc}</div>
+          <div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(212,168,67,0.2);display:flex;gap:12px;">
+            <span style="color:rgba(255,255,255,0.4);font-size:9.5px;">${trip.distance}</span>
+            <span style="color:rgba(255,255,255,0.4);font-size:9.5px;">${trip.duration}</span>
+          </div>
+        </div>`;
+
+      const marker = L.marker(wp.ll, { icon, opacity: 0.45 })
+        .bindPopup(popupHtml, { maxWidth: 220 });
+      markerGroup.addLayer(marker);
+    });
+
+    markerGroup.addTo(map);
+    routeLayers[trip.id] = { polyline, markerGroup };
+  });
+}
+
+// ═══════════════════════════════════════════════════
+//  SELECT / RESET TRIP
+// ═══════════════════════════════════════════════════
+function selectTrip(id) {
+  const trip = TRIPS.find(t => t.id === id);
+  if (!trip) return;
+  activeId = id;
+
+  // Update sidebar buttons
+  document.querySelectorAll('.trip-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-' + id)?.classList.add('active');
+
+  // Dim all routes, highlight selected
+  TRIPS.forEach(t => {
+    const rl = routeLayers[t.id];
+    if (t.id === id) {
+      rl.polyline.setStyle({ opacity: 0.92, weight: 5, dashArray: null });
+      rl.markerGroup.eachLayer(m => m.setOpacity(1));
+    } else {
+      rl.polyline.setStyle({ opacity: 0.1, weight: 3, dashArray: '8 8' });
+      rl.markerGroup.eachLayer(m => m.setOpacity(0.2));
+    }
+  });
+
+  // Fit map to this route
+  const bounds = L.latLngBounds(trip.waypoints.map(w => w.ll));
+  map.fitBounds(bounds, { padding: [60, 60], maxZoom: 10 });
+
+  renderTripDetail(trip);
+}
+
+function resetMap() {
+  activeId = null;
+  document.querySelectorAll('.trip-btn').forEach(b => b.classList.remove('active'));
+
+  TRIPS.forEach(t => {
+    const rl = routeLayers[t.id];
+    rl.polyline.setStyle({ opacity: 0.25, weight: 4, dashArray: '10 6' });
+    rl.markerGroup.eachLayer(m => m.setOpacity(0.45));
+  });
+
+  map.flyTo([22.5, 78.5], 5, { duration: 1.2 });
+  document.getElementById('trip-detail').innerHTML = `
+    <p style="text-align:center;padding:14px 6px;font-size:0.78rem;color:var(--text-wm);">
+      🏍️ Select a ride to<br>trace the road route
+    </p>`;
+}
+
+function fitActiveRoute() {
+  if (!activeId) { resetMap(); return; }
+  const trip = TRIPS.find(t => t.id === activeId);
+  if (!trip) return;
+  const bounds = L.latLngBounds(trip.waypoints.map(w => w.ll));
+  map.fitBounds(bounds, { padding: [60, 60], maxZoom: 10 });
+}
+
+// ═══════════════════════════════════════════════════
+//  TILE SWITCHER
+// ═══════════════════════════════════════════════════
+function setTile(key) {
+  document.querySelectorAll('.mt-pill').forEach(p => p.classList.remove('active'));
+  document.getElementById('tile-' + key)?.classList.add('active');
+
+  if (currentTileLayer) map.removeLayer(currentTileLayer);
+  const cfg = TILES[key];
+  const opts = { attribution: cfg.attr, maxZoom: 19 };
+  if (cfg.subdomains) opts.subdomains = cfg.subdomains;
+  currentTileLayer = L.tileLayer(cfg.url, opts).addTo(map);
+  // Keep routes on top
+  Object.values(routeLayers).forEach(rl => {
+    rl.polyline.bringToFront();
+    rl.markerGroup.bringToFront();
+  });
+}
+
+// ═══════════════════════════════════════════════════
+//  SIDEBAR RENDERING
+// ═══════════════════════════════════════════════════
+function renderTripList() {
+  document.getElementById('trip-list').innerHTML = TRIPS.map(t => `
+    <button class="trip-btn" id="btn-${t.id}" onclick="selectTrip('${t.id}')">
+      <div class="tbtn-top">
+        <div class="tbtn-bar" style="background:${t.color};box-shadow:0 0 8px ${t.color}66;"></div>
+        <span class="tbtn-name">${t.emoji} ${t.name}</span>
+        <span class="tbtn-year">${t.year}</span>
+      </div>
+      <div class="tbtn-meta">
+        <span><i class="fas fa-route"></i> ${t.distance}</span>
+        <span><i class="fas fa-clock"></i> ${t.duration}</span>
+        <span><i class="fas fa-map"></i> ${t.states}</span>
+      </div>
+    </button>
+  `).join('');
+}
+
+function renderTripDetail(trip) {
+  document.getElementById('trip-detail').innerHTML = `
+    <div class="td-name" style="border-left-color:${trip.color};">${trip.emoji} ${trip.name}</div>
+    <div class="td-stats">
+      <div class="tds-box"><span class="tds-num">${trip.distance}</span><span class="tds-lbl">Distance</span></div>
+      <div class="tds-box"><span class="tds-num">${trip.duration}</span><span class="tds-lbl">Duration</span></div>
+      <div class="tds-box"><span class="tds-num">${trip.states}</span><span class="tds-lbl">Covered</span></div>
+    </div>
+    <div class="wp-list-title">Route Waypoints</div>
+    <div>
+      ${trip.waypoints.map((wp, i) => `
+        <div class="wp-item">
+          <div class="wp-connector">
+            <div class="wp-dot ${i===0?'start':i===trip.waypoints.length-1?'end':'mid'}"></div>
+            <div class="wp-line"></div>
+          </div>
+          <div class="wp-info">
+            <div class="wp-name">${wp.name}</div>
+            <div class="wp-desc">${wp.desc}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════
+renderTripList();
+buildAllRoutes();
+
+// Auto-select record ride after short delay
+setTimeout(() => selectTrip('sea-to-summit'), 600);
+
+// Mobile toggle
+document.getElementById('mobile-toggle').addEventListener('click', () => {
+  document.getElementById('mobile-menu').classList.add('open');
+});
+</script>
+</body>
+</html>
